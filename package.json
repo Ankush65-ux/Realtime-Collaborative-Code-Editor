@@ -6,6 +6,7 @@
         "@testing-library/jest-dom": "^5.16.4",
         "@testing-library/react": "^14.2.1",
         "@testing-library/user-event": "^13.5.0",
+        "axios": "^1.16.1",
         "codemirror": "^5.65.2",
         "express": "^4.21.2",
         "pm2": "^5.3.1",

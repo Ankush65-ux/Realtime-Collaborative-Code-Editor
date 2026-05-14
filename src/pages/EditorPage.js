@@ -4,6 +4,7 @@ import Client from "../components/Client";
 import Editor from "../components/Editor";
 import FilePreview from "../components/FilePreview";
 import ChatPanel from "../components/ChatPanel";
+import API from "../api";
 
 import { language, cmtheme } from "../../src/atoms";
 import { useRecoilState } from "recoil";
@@ -23,6 +24,8 @@ const EditorPage = () => {
   const [them, setThem] = useRecoilState(cmtheme);
 
   const [clients, setClients] = useState([]);
+  const [output, setOutput] = useState("");
+const [loading, setLoading] = useState(false);
 
   const socketRef = useRef(null);
   const codeRef = useRef(null);
@@ -112,6 +115,69 @@ const EditorPage = () => {
   function leaveRoom() {
     reactNavigator("/");
   }
+async function runCode() {
+
+  try {
+
+    setLoading(true);
+
+    let language_id = 63;
+
+    // Python
+    if (lang === "python") {
+      language_id = 71;
+    }
+
+    // C++
+    if (lang === "clike") {
+      language_id = 54;
+    }
+
+    // Create submission
+    const submission = await API.post(
+      "/submissions?base64_encoded=false&wait=false",
+      {
+        source_code: codeRef.current,
+        language_id: language_id,
+      }
+    );
+
+    const token = submission.data.token;
+
+    // Wait a little for execution
+    await new Promise((resolve) =>
+      setTimeout(resolve, 2000)
+    );
+
+    // Get result
+    const result = await API.get(
+      `/submissions/${token}?base64_encoded=false`
+    );
+
+    console.log(result.data);
+
+    setOutput(
+      result.data.stdout ||
+      result.data.stderr ||
+      result.data.compile_output ||
+      "No Output"
+    );
+
+  } catch (error) {
+
+    console.log(error);
+
+    setOutput(
+      error.response?.data?.error ||
+      error.message ||
+      "Error running code"
+    );
+
+  } finally {
+
+    setLoading(false);
+  }
+}
 
   if (!location.state) {
     return <Navigate to="/" />;
@@ -265,6 +331,12 @@ const EditorPage = () => {
             <option value="night">night</option>
           </select>
         </label>
+        <button
+  className="bg-purple-500 hover:bg-purple-600 p-3 rounded-lg mb-3"
+  onClick={runCode}
+>
+  {loading ? "Running..." : "Run Code"}
+</button>
 
         <button
           className="bg-green-500 hover:bg-green-600 p-3 rounded-lg mb-3"
@@ -282,16 +354,30 @@ const EditorPage = () => {
       </div>
 
       {/* EDITOR */}
-      <div className="flex-1">
-        <Editor
-          ref={editorInstanceRef}
-          socketRef={socketRef}
-          roomId={roomId}
-          onCodeChange={(code) => {
-            codeRef.current = code;
-          }}
-        />
-      </div>
+     <div className="flex-1 flex flex-col">
+
+  <div className="flex-1 overflow-hidden">
+    <Editor
+      ref={editorInstanceRef}
+      socketRef={socketRef}
+      roomId={roomId}
+      onCodeChange={(code) => {
+        codeRef.current = code;
+      }}
+    />
+  </div>
+
+  <div className="h-[200px] bg-black text-green-400 p-4 overflow-auto border-t border-slate-700">
+
+    <h2 className="text-white mb-2 font-bold">
+      Output
+    </h2>
+
+    <pre>{output}</pre>
+
+  </div>
+
+</div>
 
       {/* CHAT PANEL */}
       <ChatPanel
