@@ -3,21 +3,28 @@ const app = express();
 
 const http = require('http');
 const path = require('path');
-const {Server} = require('socket.io');
+const { Server } = require('socket.io');
 
-const ACTIONS = require('./src/actions/Actions');
+const ACTIONS = require('./src/actions/Actions').default;
 
 const server = http.createServer(app);
-const io = new Server(server);
+
+const io = new Server(server, {
+    cors: {
+        origin: '*',
+        methods: ['GET', 'POST'],
+    },
+});
 
 app.use(express.static('build'));
+
 app.use((req, res, next) => {
     res.sendFile(path.join(__dirname, 'build', 'index.html'));
 });
 
 const userSocketMap = {};
+
 function getAllConnectedClients(roomId) {
-    // Map
     return Array.from(io.sockets.adapter.rooms.get(roomId) || []).map(
         (socketId) => {
             return {
@@ -31,11 +38,15 @@ function getAllConnectedClients(roomId) {
 io.on('connection', (socket) => {
     console.log('socket connected', socket.id);
 
-    socket.on(ACTIONS.JOIN, ({roomId, username}) => {
+    // JOIN ROOM
+    socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
         userSocketMap[socket.id] = username;
+
         socket.join(roomId);
+
         const clients = getAllConnectedClients(roomId);
-        clients.forEach(({socketId}) => {
+
+        clients.forEach(({ socketId }) => {
             io.to(socketId).emit(ACTIONS.JOINED, {
                 clients,
                 username,
@@ -44,33 +55,56 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on(ACTIONS.CODE_CHANGE, ({roomId, code}) => {
-        socket.in(roomId).emit(ACTIONS.CODE_CHANGE, {code});
+    // CODE CHANGE
+    socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
+        socket.in(roomId).emit(ACTIONS.CODE_CHANGE, {
+            code,
+        });
     });
 
-    socket.on(ACTIONS.SYNC_CODE, ({socketId, code}) => {
-        io.to(socketId).emit(ACTIONS.CODE_CHANGE, {code});
+    // SYNC CODE
+    socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
+        io.to(socketId).emit(ACTIONS.CODE_CHANGE, {
+            code,
+        });
     });
 
+    // CHAT MESSAGE
+ socket.on(ACTIONS.SEND_MESSAGE, ({ roomId, message, username }) => {
+
+    console.log("CHAT MESSAGE:", message);
+
+    io.to(roomId).emit(ACTIONS.RECEIVE_MESSAGE, {
+        message,
+        username,
+        time: new Date().toLocaleTimeString(),
+    });
+});
+
+    // DISCONNECT
     socket.on('disconnecting', () => {
         const rooms = [...socket.rooms];
+
         rooms.forEach((roomId) => {
             socket.in(roomId).emit(ACTIONS.DISCONNECTED, {
                 socketId: socket.id,
                 username: userSocketMap[socket.id],
             });
         });
+
         delete userSocketMap[socket.id];
+
         socket.leave();
     });
 });
 
-// Serve response in production
+// TEST ROUTE
 app.get('/', (req, res) => {
-    const htmlContent = '<h1>Welcome to the code editor server</h1>';
-    res.setHeader('Content-Type', 'text/html');
-    res.send(htmlContent);
+    res.send('<h1>Realtime Code Editor Server Running</h1>');
 });
 
 const PORT = process.env.SERVER_PORT || 5000;
-server.listen(PORT, () => console.log(`Listening on port ${PORT}`));
+
+server.listen(PORT, () => {
+    console.log(`Server listening on port ${PORT}`);
+});
