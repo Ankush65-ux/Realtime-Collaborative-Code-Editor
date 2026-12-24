@@ -241,20 +241,30 @@ async function runCode() {
   };
 
   return (
-    <div className="flex h-screen bg-[#0f172a] text-white">
+    <div className="flex h-screen bg-[#020617] text-white overflow-hidden">
 
       {/* LEFT SIDEBAR */}
-      <div className="w-[260px] bg-slate-900 p-4 flex flex-col border-r border-slate-700">
+      <div className="w-[280px] bg-white/5 backdrop-blur-xl border-r border-white/10 p-5 flex flex-col shadow-2xl">
 
-        <div className="mb-6">
-          <img
-            className="h-10"
-            src="/logo.png"
-            alt="logo"
-          />
-        </div>
+        <div className="mb-8 flex items-center gap-3">
 
-        <h2 className="text-xl font-bold mb-4">
+  <div className="bg-gradient-to-r from-cyan-500 to-blue-600 p-3 rounded-2xl shadow-lg">
+    ⚡
+  </div>
+
+  <div>
+    <h1 className="text-2xl font-black">
+      Sync Code
+    </h1>
+
+    <p className="text-slate-400 text-sm">
+      Collaborative IDE
+    </p>
+  </div>
+
+</div>
+
+        <h2 className="text-lg font-bold mb-5 text-slate-300">
           Connected Users
         </h2>
 
@@ -277,7 +287,7 @@ async function runCode() {
         />
 
         <button
-          className="bg-blue-500 hover:bg-blue-600 p-3 rounded-lg mb-4"
+          className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-[1.03] hover:shadow-cyan-500/40 transition-all duration-300 p-3 rounded-2xl mb-4 font-semibold shadow-lg"
           onClick={() =>
             document.getElementById("fileUpload").click()
           }
@@ -332,21 +342,21 @@ async function runCode() {
           </select>
         </label>
         <button
-  className="bg-purple-500 hover:bg-purple-600 p-3 rounded-lg mb-3"
+  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:scale-[1.03] hover:shadow-pink-500/40 transition-all duration-300 p-3 rounded-2xl mb-3 font-semibold shadow-lg"
   onClick={runCode}
 >
   {loading ? "Running..." : "Run Code"}
 </button>
 
         <button
-          className="bg-green-500 hover:bg-green-600 p-3 rounded-lg mb-3"
+          className="bg-gradient-to-r from-emerald-500 to-green-600 hover:scale-[1.03] hover:shadow-green-500/40 transition-all duration-300 p-3 rounded-2xl mb-3 font-semibold shadow-lg"
           onClick={copyRoomId}
         >
           Copy ROOM ID
         </button>
 
         <button
-          className="bg-red-500 hover:bg-red-600 p-3 rounded-lg"
+          className="bg-gradient-to-r from-red-500 to-orange-500 hover:scale-[1.03] hover:shadow-red-500/40 transition-all duration-300 p-3 rounded-2xl font-semibold shadow-lg"
           onClick={leaveRoom}
         >
           Leave Room
@@ -367,9 +377,9 @@ async function runCode() {
     />
   </div>
 
-  <div className="h-[200px] bg-black text-green-400 p-4 overflow-auto border-t border-slate-700">
+  <div className="h-[220px] bg-[#020617] border-t border-white/10 p-5 overflow-auto">
 
-    <h2 className="text-white mb-2 font-bold">
+    <h2 className="text-cyan-400 mb-3 font-bold text-lg">
       Output
     </h2>
 

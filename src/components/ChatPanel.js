@@ -57,7 +57,7 @@ function ChatPanel({ socketRef, roomId, username }) {
 
   return (
 
-    <div className="w-[320px] bg-slate-900 text-white border-l border-slate-700 flex flex-col h-screen">
+    <div className="w-[340px] bg-white/5 backdrop-blur-xl border-l border-white/10 flex flex-col">
 
       <div className="p-4 text-xl font-bold border-b border-slate-700">
         Room Chat
